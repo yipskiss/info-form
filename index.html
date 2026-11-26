@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>참여자 정보 입력</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{
+  --ground:#F2F2F1; --surface:#FFFFFF; --ink:#191A1B; --muted:#6E7176;
+  --line:#DEDFE0; --soft:#ECEDED; --accent:#6E6E6E; --accent-on:#FFFFFF;
+  --ok:#2C7A57; --ok-soft:#E3EFE9; --warn-bg:#F5EEDC; --warn-ink:#6C5619;
+  --danger:#9E3B2F; --shadow:0 1px 3px rgba(20,22,23,.07),0 8px 24px rgba(20,22,23,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --ground:#131415; --surface:#1C1E20; --ink:#EBECEC; --muted:#979A9F;
+    --line:#2D3033; --soft:#24272A; --accent:#A8A8A8; --accent-on:#1A1A1A;
+    --ok:#62BD93; --ok-soft:#1E2E27; --warn-bg:#312D1D; --warn-ink:#D8C070;
+    --danger:#D4796C; --shadow:0 1px 3px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);
+  }
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--ground);color:var(--ink);font-family:'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:16px;line-height:1.55;min-height:100vh}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+button,a,input,select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.wrap{max-width:660px;margin:0 auto;padding:24px 18px 64px}
+.wrap.wide{max-width:960px}
+.eyebrow{font-size:12px;font-weight:500;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+h1{font-size:26px;font-weight:700;letter-spacing:-.01em;text-wrap:balance;margin-top:6px}
+.sub{color:var(--muted);margin-top:8px;font-size:14.5px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow)}
+.banner{border-radius:10px;padding:10px 14px;font-size:13.5px;background:var(--warn-bg);color:var(--warn-ink);margin-bottom:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:13px 22px;font-size:15.5px;font-weight:500;background:var(--accent);color:var(--accent-on);min-height:48px;text-decoration:none}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:none;color:var(--muted);border:1px solid var(--line)}
+.btn.wide{width:100%}
+.btn.arm{border-color:var(--danger);color:var(--danger)}
+.btnrow{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.center{text-align:center}
+.guide{list-style:none;margin-top:10px;display:grid;gap:10px;font-size:13.5px}
+.guide li{padding-left:20px;position:relative}
+.guide li::before{content:"";position:absolute;left:2px;top:8px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.hint{font-size:13.5px;color:var(--muted);margin:10px 0 4px}
+.sectlab{font-size:12px;font-weight:500;letter-spacing:.12em;color:var(--muted);margin-bottom:8px}
+.donemark{width:64px;height:64px;border-radius:50%;background:var(--ok-soft);color:var(--ok);font-size:30px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;letter-spacing:.08em;color:var(--muted);font-weight:500;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.tscroll{overflow-x:auto}
+.tag{display:inline-block;font-size:12px;border-radius:999px;padding:2px 10px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.tag.done{background:var(--ok-soft);color:var(--ok)}
+.del{color:var(--danger);font-size:13px;border:1px solid var(--line);border-radius:8px;padding:5px 10px;white-space:nowrap}
+.del.arm{background:var(--danger);border-color:var(--danger);color:#fff}
+.admhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 14px}
+.note{font-size:13px;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:16px}
+.note b{color:var(--ink)}
+.backlink{font-size:14px;color:var(--muted);display:inline-block}
+.toolrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.psel{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.frm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.frm .full{grid-column:1/-1}
+.frm label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
+.frm input,.frm select{width:100%;font:inherit;font-size:15px;padding:11px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+@media (max-width:480px){.frm{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+'use strict';
+// ─── 설정 (한 번만 넣으면 됩니다) ───────────────────────────
+// Apps Script 배포 후 받은 웹 앱 URL(…/exec). 비어 있으면 이 기기에만 저장됩니다.
+var ENDPOINT='https://script.google.com/macros/s/AKfycby87ikKq7PFBwoOI9K2UdKj5PJkZEnlY3ZoiI0BnYsCTelStIt_Pv3Qr6EeJkQad4Y/exec';
+var APIKEY='hxlab-info-2026';            // apps-script.gs의 API_KEY와 동일해야 함
+var SHEET_URL='';                        // (선택) 구글 시트 주소 — 관리자 화면에 [구글 시트 열기] 버튼
+// ────────────────────────────────────────────────────────
+// 실험별 설정은 링크(주소 뒤 ?…)로 정합니다. 관리자 화면(#admin)의 [링크 만들기]를 쓰세요.
+//   exp   실험 코드 (필수) — 구글 시트에서 실험마다 탭이 따로 생깁니다   예: exp=study3
+//   title 화면 제목 (선택)                                             예: title=촉감 평가 실험
+//   amt   청구금액 기본값 (선택)                                        예: amt=10000
+//   pids  참가자 번호 목록 (선택) — 없으면 직접 입력 칸                  예: pids=P01-P40  또는 pids=A01-A20,B01-B20
+
+function pad2(n){return (n<10?'0':'')+n;}
+var QS=new URLSearchParams(location.search);
+function cleanExp(s){return String(s||'').trim().replace(/[^0-9A-Za-z_\-가-힣]/g,'').slice(0,40);}
+var EXP=cleanExp(QS.get('exp'));
+var TITLE=(QS.get('title')||'').trim().slice(0,60)||'연구 참여자 정보 입력';
+var DEFAULT_AMT=String(QS.get('amt')||'').replace(/[^0-9]/g,'');
+var PIDS=parsePids(QS.get('pids')||'');
+// "P01-P40" → P01…P40 (자릿수 유지), 쉼표로 여러 범위·개별 번호
+function parsePids(s){
+  var out=[];
+  String(s).split(',').forEach(function(part){
+    part=part.trim();if(!part)return;
+    var m=part.match(/^([A-Za-z가-힣_]*)(\d+)\s*-\s*([A-Za-z가-힣_]*)(\d+)$/);
+    if(m&&(!m[3]||m[3]===m[1])){
+      var a=parseInt(m[2],10),b=parseInt(m[4],10),w=m[2].length;
+      if(b>=a&&b-a<500)for(var i=a;i<=b;i++){var n=String(i);while(n.length<w)n='0'+n;out.push(m[1]+n);}
+    }else out.push(part.slice(0,20));
+  });
+  return out;
+}
+var LS_PAY='hxinfo_pay_v1',LS_AKEY='hxinfo_akey_v1',LS_DEV='hxinfo_dev_v1';
+function lsGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var payInfo=(lsGet(LS_PAY,[])||[]).filter(function(p){return p&&!p.synced;});   // 아직 서버에 못 보낸 것만
+var adminKey='',deviceId='';
+try{adminKey=localStorage.getItem(LS_AKEY)||'';}catch(e){}
+try{deviceId=localStorage.getItem(LS_DEV)||'';if(!deviceId){deviceId='dev-'+Math.random().toString(36).slice(2,8);localStorage.setItem(LS_DEV,deviceId);}}catch(e){deviceId='dev-x';}
+function savePay(){lsSet(LS_PAY,payInfo);}
+function escHtml(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+var app=document.getElementById('app');
+document.title=TITLE;
+
+// ─── 서버 ───
+function post(body){
+  if(!body.key)body.key=APIKEY;
+  return fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),redirect:'follow'})
+    .then(function(r){return r.json();});
+}
+
+// ─── 형식 (전부 '문자열'로 다룸: 주민번호·연락처·계좌 앞자리 0 보존) ───
+function digits(s){return String(s==null?'':s).replace(/[^0-9]/g,'');}
+function fmtRRN(s){var d=digits(s).slice(0,13);return d.length>6?d.slice(0,6)+'-'+d.slice(6):d;}
+function fmtPhone(s){
+  var d=digits(s);if(!d)return '';
+  if(d.slice(0,2)==='02')return d.length>9?d.slice(0,2)+'-'+d.slice(2,6)+'-'+d.slice(6,10):d.slice(0,2)+'-'+d.slice(2,5)+'-'+d.slice(5,9);
+  if(d.length>10)return d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7,11);
+  return d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6,10);
+}
+function maskRRN(s){var d=digits(s);return d.length>=7?d.slice(0,6)+'-'+d.charAt(6)+'******':String(s||'');}
+function gv(id){var e=document.getElementById(id);return e?String(e.value||'').trim():'';}
+
+// ─── 화면 전환 ───
+var route=location.hash==='#admin'?'admin':'info',infoSaved=false;
+function render(){if(route==='admin')renderAdmin();else renderInfo();}
+
+// ─── 입력 화면 (참가자용 — 다른 참가자 정보는 표시하지 않음) ───
+function infoFormHTML(){
+  var d=new Date(),iso=d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+  var pidField=PIDS.length
+    ?'<select id="pi_pid"><option value="">미지정</option>'+PIDS.map(function(p){return '<option value="'+escHtml(p)+'">'+escHtml(p)+'</option>';}).join('')+'</select>'
+    :'<input id="pi_pid" autocomplete="off" placeholder="예: P01">';
+  return '<p class="sectlab">본인 정보</p><div class="frm">'
+    +'<div><label>성명 *</label><input id="pi_name" autocomplete="off"></div>'
+    +'<div><label>주민등록번호</label><input id="pi_rrn" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000000-0000000"></div>'
+    +'<div><label>연락처</label><input id="pi_phone" type="text" inputmode="tel" autocomplete="off" maxlength="13" placeholder="010-0000-0000"></div>'
+    +'<div><label>직위</label><input id="pi_pos" placeholder="학부생, 대학원생 등"></div>'
+    +'<div class="full"><label>소속</label><input id="pi_org" placeholder="학교/기관, 학과"></div>'
+    +'<div class="full"><label>주소</label><input id="pi_addr" placeholder="도로명 주소"></div></div>'
+    +'<p class="sectlab" style="margin-top:18px">참여비 입금 계좌</p><div class="frm">'
+    +'<div><label>은행</label><input id="pi_bank" placeholder="예: 토스뱅크"></div>'
+    +'<div><label>예금주</label><input id="pi_holder"></div>'
+    +'<div class="full"><label>계좌번호</label><input id="pi_acct" type="text" inputmode="numeric" autocomplete="off" placeholder="숫자만 입력"></div></div>'
+    +'<p class="sectlab" style="margin-top:18px">진행자 기재란</p><div class="frm">'
+    +'<div><label>참가자 번호</label>'+pidField+'</div>'
+    +'<div><label>청구금액</label><input id="pi_amt" type="text" inputmode="numeric" value="'+escHtml(DEFAULT_AMT)+'"></div>'
+    +'<div><label>활용일자</label><input type="date" id="pi_dt" value="'+iso+'"></div></div>';
+}
+function renderInfo(){
+  if(!EXP){
+    app.innerHTML='<div class="wrap center" style="padding-top:80px"><div class="card" style="padding:32px 24px">'
+      +'<h1 style="font-size:21px">링크가 올바르지 않습니다</h1>'
+      +'<p class="sub">이 링크에는 실험 정보가 없습니다. 연구 진행자에게 받은 링크로 다시 접속해 주세요.</p></div>'
+      +'<p class="hint" style="margin-top:18px">진행자: 관리자 화면(<a href="#admin" style="color:inherit">#admin</a>)의 [링크 만들기]에서 실험별 링크를 만들 수 있습니다.</p></div>';
+    return;
+  }
+  if(infoSaved){
+    app.innerHTML='<div class="wrap center" style="padding-top:80px"><div class="card" style="padding:36px 24px"><div class="donemark">✓</div>'
+      +'<h1 style="font-size:22px">저장되었습니다</h1><p class="sub">감사합니다. 진행자에게 화면을 돌려주세요.</p></div>'
+      +'<div class="btnrow"><button class="btn wide" data-act="info-new">다음 참가자 입력</button></div></div>';
+    return;
+  }
+  app.innerHTML='<div class="wrap"><p class="eyebrow">연구 참여 안내</p><h1>'+escHtml(TITLE)+'</h1>'
+    +'<p class="sub">연구 참여비(수당) 지급을 위해 필요한 정보입니다.</p>'
+    +'<div class="card" style="margin-top:16px"><p class="sectlab">개인정보 수집·이용 안내</p><ul class="guide">'
+    +'<li><b>수집 목적</b> — 대학 산학협력단 연구과제 수행에 따른 연구 참여비(수당) 지급, 소득 원천징수 신고 및 증빙자료 제출</li>'
+    +'<li><b>수집 항목</b> — 성명, 주민등록번호, 연락처, 소속, 직위, 주소, 입금 계좌정보</li>'
+    +'<li><b>법적 근거</b> — 개인정보보호법 제15조(수집·이용)·제24조(고유식별정보) 및 소득세법상 원천징수 의무에 따른 수집입니다</li>'
+    +'<li><b>보유 및 이용 기간</b> — 참여비 지급 처리와 관련 증빙 제출까지이며, 목적 달성 후 지체 없이 파기됩니다</li>'
+    +'<li><b>이용 범위</b> — 위 정보는 참여비 지급 외의 목적으로 사용되지 않으며, 연구 응답 데이터와 분리되어 보관됩니다</li>'
+    +'<li>동의를 거부하실 수 있으나, 이 경우 참여비 지급이 어려울 수 있습니다</li></ul></div>'
+    +'<div class="card" style="margin-top:14px">'+infoFormHTML()
+    +'<label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-top:18px;cursor:pointer">'
+    +'<input type="checkbox" id="pi_agree" style="width:19px;height:19px;margin-top:2px;accent-color:var(--accent)">'
+    +'<span>위 개인정보 수집·이용 안내를 확인하였으며, 이에 동의합니다.</span></label>'
+    +'<p class="hint" id="infomsg" style="color:var(--danger)"></p>'
+    +'<div class="btnrow"><button class="btn wide" data-act="info-save">저장</button></div></div></div>';
+}
+function saveInfo(){
+  var msg=document.getElementById('infomsg');
+  var name=gv('pi_name'),rrnD=digits(gv('pi_rrn'));
+  if(!name){msg.textContent='성명을 입력해 주세요.';return;}
+  if(rrnD&&rrnD.length!==13){msg.textContent='주민등록번호는 13자리여야 합니다 (현재 '+rrnD.length+'자리).';return;}
+  if(!document.getElementById('pi_agree').checked){msg.textContent='개인정보 수집·이용 안내에 동의해 주세요.';return;}
+  var dt=gv('pi_dt');
+  payInfo.push({id:'pi-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),synced:false,client:deviceId,exp:EXP,
+    pid:gv('pi_pid'),name:name,rrn:fmtRRN(rrnD),org:gv('pi_org'),pos:gv('pi_pos'),dt:dt?dt.split('-').join('.'):'',
+    phone:fmtPhone(gv('pi_phone')),addr:gv('pi_addr'),amt:digits(gv('pi_amt')),bank:gv('pi_bank'),holder:gv('pi_holder'),
+    acct:gv('pi_acct').replace(/\s+/g,''),agree:'Y',agreedAt:new Date().toISOString()});
+  savePay();infoSaved=true;render();window.scrollTo(0,0);syncPay();
+}
+
+// ─── 동기화: 서버 저장이 확인되면 이 기기의 사본은 즉시 삭제 ───
+var syncing=false,serverPay=null,payFetchState=null;
+function syncPay(){
+  if(!ENDPOINT||syncing)return Promise.resolve(false);
+  syncing=true;
+  var chain=Promise.resolve();
+  payInfo.slice().forEach(function(p){
+    chain=chain.then(function(){return post({action:'addinfo',exp:p.exp,info:p}).then(function(res){
+      if(res&&res.ok){payInfo=payInfo.filter(function(x){return x.id!==p.id;});savePay();}
+    },function(){});});
+  });
+  return chain.then(function(){syncing=false;if(route==="admin")render();return (route==="admin"&&adminKey)?fetchPayList():true;},function(){syncing=false;});
+}
+setInterval(function(){if(payInfo.length)syncPay();},20000);
+window.addEventListener('online',function(){syncPay();});
+
+// ─── 관리자: 실험 목록 / 실험별 인적사항 ───
+var adminExp=EXP,expList=null;
+function fetchExps(){
+  if(!ENDPOINT||!adminKey)return Promise.resolve(false);
+  return post({action:'listexps',key:adminKey}).then(function(res){
+    if(res&&res.ok){
+      expList=res.exps||[];
+      if(!adminExp&&expList.length)adminExp=expList[0].exp;
+      if(route==='admin')render();
+      return true;
+    }
+    if(res&&res.error==='bad_admin_key'){payFetchState='badkey';if(route==='admin')render();}
+    return false;
+  },function(){payFetchState='err';if(route==='admin')render();return false;});
+}
+function fetchPayList(){
+  if(!ENDPOINT||!adminKey||!adminExp)return Promise.resolve(false);
+  var want=adminExp;
+  payFetchState='loading';
+  return post({action:'listinfo',key:adminKey,exp:want}).then(function(res){
+    if(want!==adminExp)return false;   // 그 사이 다른 실험을 고른 경우
+    if(res&&res.ok){
+      serverPay=res.list||[];payFetchState='ok';
+      var ids={};serverPay.forEach(function(p){ids[p.id]=true;});
+      var before=payInfo.length;
+      payInfo=payInfo.filter(function(p){return !(p.exp===want&&ids[p.id]);});
+      if(payInfo.length!==before)savePay();
+      if(route==='admin')render();return true;
+    }
+    payFetchState=(res&&res.error==='bad_admin_key')?'badkey':'err';if(route==='admin')render();return false;
+  },function(){payFetchState='err';if(route==='admin')render();return false;});
+}
+function mergedPay(){
+  var base=serverPay||[],ids={};base.forEach(function(p){ids[p.id]=true;});
+  return base.concat(payInfo.filter(function(p){return p.exp===adminExp&&!ids[p.id];}));
+}
+
+var armed=null;
+function arm(key){armed=key;setTimeout(function(){if(armed===key){armed=null;render();}},4000);render();}
+function payTableHTML(){
+  var list=mergedPay();
+  if(!list.length)return '<p class="hint">이 실험에 저장된 인적사항이 없습니다.</p>';
+  var r='';
+  list.forEach(function(p,i){
+    var st=p.synced===false?'<span class="tag">전송 대기</span>':'<span class="tag done">저장됨</span>';
+    var ak='pd'+p.id;
+    r+='<tr><td>'+(i+1)+'</td><td class="mono">'+escHtml(p.pid||'—')+'</td><td>'+escHtml(p.name)+'</td><td class="mono">'+escHtml(maskRRN(p.rrn))+'</td><td class="mono">'+escHtml(p.phone)+'</td><td>'+escHtml(p.amt)+'</td><td>'+st+'</td>'
+      +'<td><button class="del'+(armed===ak?' arm':'')+'" data-act="pay-del" data-id="'+escHtml(p.id)+'">'+(armed===ak?'한 번 더 눌러 삭제':'삭제')+'</button></td></tr>';
+  });
+  return '<div class="tscroll"><table><thead><tr><th>#</th><th>참가자</th><th>성명</th><th>주민번호</th><th>연락처</th><th>청구금액</th><th>상태</th><th></th></tr></thead><tbody>'+r+'</tbody></table></div>';
+}
+function payCSV(mask){
+  function esc(s){return '"'+String(s==null?'':s).replace(/"/g,'""')+'"';}
+  // 엑셀이 앞자리 0을 지우거나 지수 표기로 바꾸지 못하도록 텍스트로 강제
+  function esct(s){return '="'+String(s==null?'':s).replace(/"/g,'""')+'"';}
+  var list=mergedPay(),lines;
+  if(mask){
+    lines=['연번,참가자,성명,주민번호,소속,직위,활용일시,연락처,주소,청구금액,계좌정보'];
+    list.forEach(function(p,i){
+      var acct=[p.bank,p.holder,p.acct].filter(Boolean).join(', ');
+      lines.push([i+1,esc(p.pid),esc(p.name),esct(maskRRN(p.rrn)),esc(p.org),esc(p.pos),esct(p.dt),esct(p.phone),esc(p.addr),esc(p.amt),esc(acct)].join(','));
+    });
+  }else{
+    lines=['연번,참가자,성명,주민등록번호,소속,직위,활용일시,연락처,주소,청구금액,예금주,은행,계좌번호'];
+    list.forEach(function(p,i){
+      lines.push([i+1,esc(p.pid),esc(p.name),esct(p.rrn),esc(p.org),esc(p.pos),esct(p.dt),esct(p.phone),esc(p.addr),esc(p.amt),esc(p.holder),esc(p.bank),esct(p.acct)].join(','));
+    });
+  }
+  return '﻿'+lines.join('\r\n');
+}
+function blobSave(name,data,type){
+  var b=new Blob([data],{type:type||'text/csv;charset=utf-8'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+}
+
+// ─── 링크 만들기 ───
+var lm={exp:'',title:'',amt:'',pids:''},lmLink='';
+function baseUrl(){return location.origin+location.pathname;}
+function buildLink(o){
+  var q=new URLSearchParams();
+  q.set('exp',cleanExp(o.exp));
+  if(o.title.trim())q.set('title',o.title.trim());
+  if(o.amt.replace(/[^0-9]/g,''))q.set('amt',o.amt.replace(/[^0-9]/g,''));
+  if(o.pids.trim())q.set('pids',o.pids.replace(/\s+/g,''));
+  return baseUrl()+'?'+q.toString();
+}
+function linkMakerHTML(){
+  return '<div class="card" style="margin-top:16px"><p class="sectlab">링크 만들기 — 실험마다 링크 하나</p>'
+    +'<div class="frm">'
+    +'<div><label>실험 코드 * (영문·숫자·한글, 시트 탭 이름)</label><input id="lm_exp" value="'+escHtml(lm.exp)+'" placeholder="예: study3"></div>'
+    +'<div><label>화면 제목</label><input id="lm_title" value="'+escHtml(lm.title)+'" placeholder="예: 촉감 평가 실험 참여자 정보"></div>'
+    +'<div><label>청구금액 기본값</label><input id="lm_amt" inputmode="numeric" value="'+escHtml(lm.amt)+'" placeholder="예: 10000"></div>'
+    +'<div><label>참가자 번호 (비우면 직접 입력)</label><input id="lm_pids" value="'+escHtml(lm.pids)+'" placeholder="예: P01-P40 또는 A01-A20,B01-B20"></div></div>'
+    +'<div class="toolrow"><button class="btn" data-act="lm-make">링크 만들기</button></div>'
+    +'<p class="hint" id="lm_msg" style="color:var(--danger)"></p>'
+    +(lmLink?'<div class="note" style="margin-top:8px;word-break:break-all"><span class="mono" id="lm_out">'+escHtml(lmLink)+'</span></div>'
+      +'<div class="toolrow"><button class="btn ghost" data-act="lm-copy">링크 복사</button><a class="btn ghost" href="'+escHtml(lmLink)+'" target="_blank" rel="noopener">새 탭에서 열어 보기</a></div>':'')
+    +'</div>';
+}
+
+function renderAdmin(){
+  if(!adminExp&&payInfo.length)adminExp=payInfo[0].exp||'';
+  var n=mergedPay().length;
+  var conn=!ENDPOINT?'시트 미연결 (이 기기에만 저장)':(payFetchState==='ok'?'시트 연결됨':(payFetchState==='err'?'시트 연결 안 됨':(adminKey?'확인 중':'관리자 키 필요')));
+  var pendingAll=payInfo.length;
+  // 실험 선택 목록: 서버 목록 + 이 기기 대기분 + 현재 링크의 실험
+  var names={};(expList||[]).forEach(function(e){names[e.exp]=e.n;});
+  payInfo.forEach(function(p){if(p.exp&&!(p.exp in names))names[p.exp]=0;});
+  if(adminExp&&!(adminExp in names))names[adminExp]=0;
+  var opts=Object.keys(names).sort().map(function(k){return '<option value="'+escHtml(k)+'"'+(k===adminExp?' selected':'')+'>'+escHtml(k)+(names[k]?' ('+names[k]+'명)':'')+'</option>';}).join('');
+  var canSee=adminKey||!ENDPOINT;
+  app.innerHTML='<div class="wrap wide">'
+    +(!ENDPOINT?'<div class="banner">ENDPOINT가 비어 있어 이 기기에만 저장됩니다. index.html 상단 설정에 Apps Script URL을 넣어 주세요.</div>':'')
+    +(pendingAll?'<div class="banner">이 기기에 아직 전송되지 않은 입력 '+pendingAll+'건이 있습니다. 인터넷이 연결되면 자동으로 전송됩니다.</div>':'')
+    +'<div class="admhead"><div><p class="eyebrow">관리자 · '+conn+'</p><h1 style="font-size:22px">참여비 지급 정보</h1></div>'
+    +(SHEET_URL?'<a class="btn" href="'+escHtml(SHEET_URL)+'" target="_blank" rel="noopener">구글 시트 열기</a>':'')+'</div>'
+    +(canSee
+      ?('<div class="card"><div class="toolrow" style="align-items:center;margin-top:0">'
+        +'<label class="sectlab" style="margin:0">실험</label>'
+        +(opts?'<select class="psel" id="adm_exp">'+opts+'</select>':'<span class="hint" style="margin:0">아직 입력된 실험이 없습니다. 아래에서 링크를 만들어 나눠 주세요.</span>')
+        +'<button class="btn ghost" data-act="pay-refresh">'+(payFetchState==='loading'?'불러오는 중…':'새로고침')+'</button>'
+        +(adminExp?'<span class="hint" style="margin:0">'+n+'명</span>':'')+'</div>'
+        +(adminExp?('<div style="margin-top:12px">'+payTableHTML()+'</div>'
+          +(n?'<div class="toolrow"><button class="btn ghost" data-act="pay-csv-full">CSV — 수기입력용 (주민번호 전체)</button><button class="btn ghost" data-act="pay-csv-mask">CSV — 증빙용 (주민번호 마스킹)</button><button class="btn ghost" data-act="pay-json">JSON 백업</button>'
+            +'<button class="btn ghost'+(armed==='payclear'?' arm':'')+'" data-act="pay-clear" style="color:var(--danger)">'+(armed==='payclear'?'한 번 더 눌러 이 실험 전체 삭제':'이 실험 전체 삭제')+'</button></div>':'')):'')
+        +(payFetchState==='badkey'?'<p class="hint" style="color:var(--danger)">관리자 키가 올바르지 않습니다. <button class="backlink" data-act="akey-reset">키 다시 입력</button></p>':'')
+        +(payFetchState==='err'?'<p class="hint" style="color:var(--danger)">시트에 연결하지 못했습니다. 인터넷 연결과 Apps Script 배포를 확인해 주세요.</p>':'')
+        +'</div>')
+      :('<div class="card"><p class="hint" style="margin-top:0">인적사항 <b>입력·전송</b>은 키 없이 어느 기기에서나 됩니다. <b>목록 열람·삭제</b>는 관리자 키를 입력한 기기에서만 가능합니다 (apps-script.gs의 ADMIN_KEY 값).</p>'
+        +'<div class="toolrow" style="align-items:center"><input class="psel" id="akey_in" type="password" placeholder="관리자 키" style="min-width:200px"><button class="btn" data-act="akey-save">연결</button></div></div>'))
+    +linkMakerHTML()
+    +'<div class="note"><b>실험 구분</b> — 링크의 실험 코드(exp)마다 구글 시트에 <span class="mono">info_실험코드</span> 탭이 따로 생깁니다. 같은 페이지를 링크만 바꿔 계속 쓰면 됩니다.</div>'
+    +'<div class="note"><b>앞자리 0 보존</b> — 주민번호·연락처·계좌번호는 구글 시트의 텍스트 서식 셀에 저장됩니다. CSV도 엑셀에서 0이 지워지지 않도록 텍스트로 내보냅니다.</div>'
+    +'<div class="note"><b>개인정보 사본</b> — 입력한 기기에는 서버 저장이 확인될 때까지만 사본이 남고, 확인되면 바로 지워집니다. 청구 처리가 끝나면 [이 실험 전체 삭제]를 권장합니다.</div>'
+    +(adminKey?'<p style="margin-top:18px;text-align:center"><button class="backlink" data-act="akey-reset">이 기기에서 관리자 키 지우기</button></p>':'')
+    +'</div>';
+}
+function adminLoad(){syncPay();fetchExps().then(function(){return fetchPayList();});}
+function fileTag(){return adminExp?adminExp+'_':'';}
+
+// ─── 이벤트 ───
+app.addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('[data-act]'):null;if(!b)return;
+  var act=b.getAttribute('data-act');
+  if(act==='info-save'){saveInfo();}
+  else if(act==='info-new'){infoSaved=false;render();window.scrollTo(0,0);}
+  else if(act==='akey-save'){var k=(document.getElementById('akey_in').value||'').trim();if(k){adminKey=k;try{localStorage.setItem(LS_AKEY,k);}catch(er){}payFetchState=null;render();adminLoad();}}
+  else if(act==='akey-reset'){adminKey='';try{localStorage.removeItem(LS_AKEY);}catch(er){}payFetchState=null;serverPay=null;expList=null;render();}
+  else if(act==='pay-refresh'){adminLoad();render();}
+  else if(act==='pay-csv-full'){blobSave(fileTag()+'participants_수기입력용.csv',payCSV(false));}
+  else if(act==='pay-csv-mask'){blobSave(fileTag()+'participants_증빙용.csv',payCSV(true));}
+  else if(act==='pay-json'){blobSave(fileTag()+'participants_backup.json',JSON.stringify(mergedPay(),null,1),'application/json');}
+  else if(act==='pay-del'){
+    var id=b.getAttribute('data-id');
+    if(armed!=='pd'+id){arm('pd'+id);return;}
+    armed=null;payInfo=payInfo.filter(function(p){return p.id!==id;});savePay();
+    if(serverPay)serverPay=serverPay.filter(function(p){return p.id!==id;});
+    if(ENDPOINT&&adminKey)post({action:'delinfo',key:adminKey,exp:adminExp,id:id}).then(function(){return fetchExps();}).then(function(){return fetchPayList();});
+    render();
+  }
+  else if(act==='pay-clear'){
+    if(armed!=='payclear'){arm('payclear');return;}
+    armed=null;var ce=adminExp;
+    payInfo=payInfo.filter(function(p){return p.exp!==ce;});savePay();if(serverPay)serverPay=[];
+    if(ENDPOINT&&adminKey)post({action:'clearinfo',key:adminKey,exp:ce}).then(function(){return fetchExps();}).then(function(){return fetchPayList();});
+    render();
+  }
+  else if(act==='lm-make'){
+    lm={exp:gv('lm_exp'),title:gv('lm_title'),amt:gv('lm_amt'),pids:gv('lm_pids')};
+    var ce2=cleanExp(lm.exp),m=document.getElementById('lm_msg');
+    if(!ce2){m.textContent='실험 코드를 입력해 주세요.';return;}
+    if(ce2!==lm.exp.trim()){m.textContent='실험 코드에는 영문·숫자·한글·-·_ 만 쓸 수 있습니다 (40자 이내).';return;}
+    if(lm.pids.trim()&&!parsePids(lm.pids).length){m.textContent='참가자 번호 형식을 확인해 주세요. 예: P01-P40';return;}
+    lmLink=buildLink(lm);render();
+  }
+  else if(act==='lm-copy'){
+    var done=function(){b.textContent='복사됨';setTimeout(function(){b.textContent='링크 복사';},1500);};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(lmLink).then(done,function(){prompt('아래 링크를 복사하세요',lmLink);});
+    else prompt('아래 링크를 복사하세요',lmLink);
+  }
+});
+app.addEventListener('change',function(e){
+  if(e.target&&e.target.id==='adm_exp'){adminExp=e.target.value;serverPay=null;armed=null;render();fetchPayList();}
+});
+app.addEventListener('input',function(e){
+  var t=e.target;if(!t||!t.id)return;
+  if(t.id==='pi_rrn')t.value=fmtRRN(t.value);
+  else if(t.id==='pi_phone')t.value=fmtPhone(t.value);
+  else if(t.id==='pi_acct')t.value=t.value.replace(/[^0-9\-]/g,'');
+  else if(t.id==='pi_amt'||t.id==='lm_amt')t.value=digits(t.value);
+});
+window.addEventListener('hashchange',function(){
+  route=location.hash==='#admin'?'admin':'info';
+  if(route==='admin')adminLoad();else infoSaved=false;
+  render();window.scrollTo(0,0);
+});
+// 입력 중 실수로 페이지를 닫지 않도록
+window.addEventListener('beforeunload',function(e){
+  if(route==='info'&&!infoSaved&&(gv('pi_name')||gv('pi_rrn'))){e.preventDefault();e.returnValue='';}
+});
+
+render();
+if(route==='admin')adminLoad();
+else if(payInfo.length)syncPay();
+})();
+</script>
+</body>
+</html>
